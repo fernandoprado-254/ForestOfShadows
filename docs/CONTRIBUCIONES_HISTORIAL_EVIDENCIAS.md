@@ -28,8 +28,10 @@ El historial de la rama consultada contiene estos commits:
 | --- | --- | --- | --- | --- |
 | `eb7c2e5` | 2026-10-08 | Fernando Prado | `add: Trabajo de Videojuego` | [Ver commit](https://github.com/fernandoprado-254/ForestOfShadows/commit/eb7c2e5) |
 | `fb6eb48` | 2026-11-29 | jiroo yael | `Publica versión beta final` | [Ver commit](https://github.com/fernandoprado-254/ForestOfShadows/commit/fb6eb48) |
+| `7bf93d2` | 2026-11-30 | jiroo yael | `Agrega README e historial de evidencias` | [Ver commit](https://github.com/fernandoprado-254/ForestOfShadows/commit/7bf93d2) |
+| `70cda25` | 2026-11-30 | jiroo yael | `Agrega video de evidencia beta` | [Ver commit](https://github.com/fernandoprado-254/ForestOfShadows/commit/70cda25) |
 
-El commit `fb6eb48` incorporó el proyecto fuente y los recursos existentes en el workspace a `main`, junto con las escenas, configuraciones y correcciones acumuladas. Se registraron 152 archivos cambiados. Las correcciones anteriores no aparecen como commits independientes en el historial; por eso se documentan como cambios presentes en el código, no como una secuencia de commits inexistente.
+El commit `fb6eb48` incorporó el proyecto fuente y los recursos existentes en el workspace a `main`, junto con las escenas, configuraciones y correcciones acumuladas. Se registraron 152 archivos cambiados. `7bf93d2` añadió la documentación del proyecto y `70cda25` añadió el video de evidencia y la nota del equipo. Las correcciones anteriores no aparecen como commits independientes en el historial; por eso se documentan como cambios presentes en el código, no como una secuencia de commits inexistente.
 
 ## Ramas y pull requests
 
