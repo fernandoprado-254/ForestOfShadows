@@ -52,4 +52,4 @@ Las pruebas y limitaciones se detallan en [`evidencias/README.md`](evidencias/RE
 | Jefes y cierre | `Assets/JefeSlime.cs` y `Assets/GameManager.cs`. | El flujo de jefe, fragmento, llave y cierre de nivel está implementado. La llave del nivel 2 muestra `FIN` y exige abrir los créditos antes de continuar. |
 | Pausa e inventario | `Assets/UIJuegoEditable.cs`, `Assets/UIJuegoRuntime.cs` y `Assets/GameManager.cs`. | El nivel 1 recibe UI de respaldo si la escena no incluye la UI editable; se evita duplicarla en las escenas que ya la tienen. |
 
-No se agregan capturas de consola ni resultados de pruebas manuales que no estén guardados como archivos. El video de evidencia queda pendiente.
+El video de evidencia recibido está en [`docs/evidencias/video-pruebas-beta.mp4`](evidencias/video-pruebas-beta.mp4). Nota del equipo: **la grabadora falló; el ejecutable del proyecto se mostrará en clase**. El archivo se incluye como evidencia entregada, pero no se afirma que cubra una grabación completa de todas las pruebas.

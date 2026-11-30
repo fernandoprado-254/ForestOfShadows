@@ -54,7 +54,7 @@ No se incluye un ejecutable beta en el repositorio. El repositorio contiene el p
 - La compilación C# local del proyecto terminó con **0 errores y 0 advertencias**. Consulta el detalle y sus límites en [`docs/evidencias/README.md`](docs/evidencias/README.md).
 - No se ha verificado en esta entrega una sesión completa de Play Mode ni un ejecutable exportado en Windows. Por eso no se afirma que no puedan aparecer errores de runtime en otra máquina.
 - Las escenas incluidas son los niveles 1 y 2; el mensaje de fin del nivel 2 informa que los niveles posteriores están en desarrollo.
-- El video de pruebas está pendiente de recibir e incorporar; no se simula ni se reemplaza por una captura inventada.
+- Se agregó el video recibido en [`docs/evidencias/video-pruebas-beta.mp4`](docs/evidencias/video-pruebas-beta.mp4). Nota del equipo: la grabadora falló; el ejecutable del proyecto se mostrará en clase.
 - Los problemas corregidos durante el trabajo (música por escena, cámara, recolección de la llave sin `GameManager`, jefe del nivel 2 y UI de pausa/inventario) y la evidencia disponible se describen en [`docs/CONTRIBUCIONES_HISTORIAL_EVIDENCIAS.md`](docs/CONTRIBUCIONES_HISTORIAL_EVIDENCIAS.md).
 
 ## Diseño del juego

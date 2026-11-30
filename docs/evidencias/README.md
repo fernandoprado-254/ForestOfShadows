@@ -32,4 +32,8 @@ Estas referencias permiten revisar el código, pero no reemplazan una grabación
 
 ## Video de pruebas
 
-**Pendiente de recibir del equipo.** Cuando se entregue, añadir aquí el archivo (preferentemente `video-pruebas-beta.mp4`) y actualizar esta sección con fecha, build probada, escenas recorridas y duración. Todavía no se incluye un video.
+Archivo recibido: [video-pruebas-beta.mp4](video-pruebas-beta.mp4) (grabación entregada el 30 de noviembre de 2026).
+
+> Nota del equipo: la grabadora falló; el ejecutable del proyecto se mostrará en clase.
+
+El video se conserva como material entregado. No se da por hecho que documente una sesión completa de pruebas ni sustituye la revisión del ejecutable en clase.
