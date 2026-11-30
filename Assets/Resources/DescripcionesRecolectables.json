@@ -1,0 +1,19 @@
+{
+  "objetos": [
+    {
+      "id": "Poción de curación",
+      "nombre": "Poción de curación",
+      "descripcion": "Restaura 25 puntos de vida al recogerla. La curación no supera la vida máxima del jugador."
+    },
+    {
+      "id": "Fragmento del libro mágico",
+      "nombre": "Fragmento del libro mágico",
+      "descripcion": "Parte del libro que guarda la historia y los secretos del bosque. Se obtiene al derrotar al jefe y queda registrada en el inventario."
+    },
+    {
+      "id": "Llave del bosque",
+      "nombre": "Llave del bosque",
+      "descripcion": "Llave que permite terminar el nivel y abrir el camino hacia la siguiente aventura."
+    }
+  ]
+}
