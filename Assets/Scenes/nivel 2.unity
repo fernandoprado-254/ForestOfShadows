@@ -433,7 +433,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   perseguirSiempre: 0
-  volador: 1
+  volador: 0
   velocidadVuelo: 1.2
   amplitudVuelo: 0.45
   danoAtaque: 8
@@ -1824,7 +1824,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   perseguirSiempre: 0
-  volador: 1
+  volador: 0
   velocidadVuelo: 1.2
   amplitudVuelo: 0.45
   danoAtaque: 8
@@ -5553,7 +5553,7 @@ Transform:
   m_GameObject: {fileID: 1933761163}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -42.3, y: -1.7, z: 0}
+  m_LocalPosition: {x: -40.3, y: 0.9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

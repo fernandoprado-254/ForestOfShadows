@@ -576,7 +576,7 @@ namespace ForestOfCurses.Editor
                         GameObject copia = Object.Instantiate(jugadorOriginal.transform.root.gameObject);
                         copia.name = "Player";
                         SceneManager.MoveGameObjectToScene(copia, escenaNivel2);
-                        copia.transform.SetPositionAndRotation(new Vector3(0f, -2.75f, 0f),
+                        copia.transform.SetPositionAndRotation(new Vector3(-40.3f, 0.9f, 0f),
                             Quaternion.identity);
                         jugador = copia.GetComponentInChildren<Jugador>(true);
                         if (jugador != null) EditorUtility.SetDirty(jugador);

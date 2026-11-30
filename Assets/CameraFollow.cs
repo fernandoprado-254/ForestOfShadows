@@ -10,6 +10,7 @@ namespace ForestOfCurses
         [SerializeField] private float suavidad = 0.15f;
 
         private Vector3 velocidadSuavizado;
+        private bool encuadreInicializado;
 
         private void Awake()
         {
@@ -22,6 +23,14 @@ namespace ForestOfCurses
             if (objetivo == null) return;
 
             Vector3 posicionObjetivo = objetivo.position + desplazamiento;
+            if (!encuadreInicializado)
+            {
+                transform.position = posicionObjetivo;
+                velocidadSuavizado = Vector3.zero;
+                encuadreInicializado = true;
+                return;
+            }
+
             transform.position = Vector3.SmoothDamp(
                 transform.position,
                 posicionObjetivo,

@@ -57,6 +57,8 @@ namespace ForestOfCurses
             SceneManager.sceneLoaded += AlCargarEscena;
             musica = GetComponent<AudioSource>();
             if (musica == null) musica = gameObject.AddComponent<AudioSource>();
+            musica.enabled = true;
+            musica.mute = false;
             musica.playOnAwake = false;
             musica.loop = true;
             musica.spatialBlend = 0f;
@@ -78,6 +80,8 @@ namespace ForestOfCurses
             efectos = GetComponent<AudioSource>();
             if (efectos == musica) efectos = null;
             if (efectos == null) efectos = gameObject.AddComponent<AudioSource>();
+            efectos.enabled = true;
+            efectos.mute = false;
             efectos.playOnAwake = false;
             efectos.spatialBlend = 0f;
             salto = CrearTono("Salto", 300f, 620f, 0.22f);
@@ -180,6 +184,18 @@ namespace ForestOfCurses
         public void ReanudarMusicaDeEscenaActual()
         {
             AplicarMusicaDeEscena(SceneManager.GetActiveScene());
+        }
+
+        private void OnApplicationFocus(bool tieneFoco)
+        {
+            if (tieneFoco && musica != null && !musica.isPlaying)
+                ReanudarMusicaDeEscenaActual();
+        }
+
+        private void OnApplicationPause(bool pausada)
+        {
+            if (!pausada && musica != null && !musica.isPlaying)
+                ReanudarMusicaDeEscenaActual();
         }
 
         private static AudioClip CrearTono(string nombre, float inicioHz, float finHz, float duracion)

@@ -73,11 +73,19 @@ namespace ForestOfCurses
         private bool esperandoCreditosNivelDos;
         private bool creditosNivelDosVistos;
         private bool recompensaJefeEntregada;
+        private bool invocacionesEsqueletoActivas;
+        private float proximaInvocacionEsqueleto;
+        private int contadorEsqueletosInvocados;
+        private Vector3 posicionInicioNivelDos;
+        private Quaternion rotacionInicioNivelDos = Quaternion.identity;
         private readonly HashSet<Enemigo> enemigosVivos = new HashSet<Enemigo>();
+        private readonly HashSet<Enemigo> enemigosInvocadosEsqueleto = new HashSet<Enemigo>();
         private GameObject jefe;
         private GameObject llaveFinal;
-        // Con el daño base del jugador, el jefe requiere tres golpes claros.
-        private const int VidaMaximaJefe = 6;
+        private const int VidaMaximaJefe = 120;
+        private const int VidaMaximaJefeEsqueleto = 180;
+        private const int MaxEsqueletosInvocados = 18;
+        private const int EsqueletosPorOleada = 3;
         private GUIStyle estiloTitulo;
         private GUIStyle estiloSubtitulo;
         private GUIStyle estiloBoton;
@@ -193,6 +201,9 @@ namespace ForestOfCurses
                 FindObjectOfType<UIJuegoRuntime>() == null)
                 gameObject.AddComponent<UIJuegoRuntime>();
 
+            if (SceneManager.GetActiveScene().name == "nivel 2")
+                AsegurarPuntoInicioNivelDos();
+
             JefeSlime vistaJefe = FindObjectOfType<JefeSlime>();
             if (vistaJefe != null)
             {
@@ -204,7 +215,95 @@ namespace ForestOfCurses
             if (llaveFinal != null) llaveFinal.SetActive(false);
 
             if (SceneManager.GetActiveScene().name == "nivel 2")
+            {
                 PrepararContenidoNivelDos();
+                ForzarEnemigosTerrestresNivelDos();
+            }
+        }
+
+        private static void ForzarEnemigosTerrestresNivelDos()
+        {
+            int capaSuelo = LayerMask.NameToLayer("Ground");
+            LayerMask mascaraSuelo = capaSuelo >= 0 ? 1 << capaSuelo : 1 << 3;
+            Jugador jugador = FindObjectOfType<Jugador>();
+            Collider2D[] colisionesJugador = jugador != null
+                ? jugador.GetComponentsInChildren<Collider2D>()
+                : new Collider2D[0];
+            foreach (Enemigo enemigo in FindObjectsOfType<Enemigo>())
+            {
+                if (enemigo == null) continue;
+                enemigo.volador = false;
+                enemigo.capaObstaculos = mascaraSuelo;
+
+                Rigidbody2D cuerpoEnemigo = enemigo.GetComponent<Rigidbody2D>();
+                if (cuerpoEnemigo != null)
+                {
+                    cuerpoEnemigo.bodyType = RigidbodyType2D.Dynamic;
+                    cuerpoEnemigo.gravityScale = 4.5f;
+                    cuerpoEnemigo.freezeRotation = true;
+                }
+
+                foreach (Collider2D colision in enemigo.GetComponentsInChildren<Collider2D>())
+                {
+                    if (colision == null) continue;
+                    colision.isTrigger = false;
+                    foreach (Collider2D colisionJugador in colisionesJugador)
+                        if (colisionJugador != null)
+                            Physics2D.IgnoreCollision(colision, colisionJugador, true);
+                }
+            }
+        }
+
+        private void AsegurarPuntoInicioNivelDos()
+        {
+            if (jugador == null) jugador = FindObjectOfType<Jugador>();
+            if (jugador == null) return;
+
+            posicionInicioNivelDos = jugador.transform.position;
+            rotacionInicioNivelDos = jugador.transform.rotation;
+
+            // Conserva la posición puesta en la escena y agrega suelo si quedó
+            // fuera de las plataformas existentes.
+            Collider2D colisionJugador = jugador.GetComponent<Collider2D>();
+            float pieJugador = colisionJugador != null
+                ? colisionJugador.bounds.min.y
+                : jugador.transform.position.y - 0.5f;
+            int capaSuelo = LayerMask.NameToLayer("Ground");
+            if (capaSuelo < 0) capaSuelo = 3;
+            int mascaraSuelo = 1 << capaSuelo;
+            Vector2 zonaBajoJugador = new Vector2(jugador.transform.position.x, pieJugador - 0.12f);
+            bool tieneSuelo = Physics2D.OverlapBox(zonaBajoJugador,
+                new Vector2(1.2f, 0.24f), 0f, mascaraSuelo) != null;
+
+            if (!tieneSuelo)
+            {
+                string nombreSuelo = "Suelo (llegada nivel 2)";
+                GameObject suelo = GameObject.Find(nombreSuelo);
+                if (suelo == null)
+                {
+                    suelo = new GameObject(nombreSuelo);
+                    suelo.layer = capaSuelo;
+                    suelo.transform.position = new Vector3(
+                        jugador.transform.position.x, pieJugador - 0.25f, 0f);
+                    suelo.transform.localScale = new Vector3(5f, 0.5f, 1f);
+                    suelo.AddComponent<BoxCollider2D>();
+                    Sprite bloque = Resources.Load<Sprite>("PixelBlanco");
+                    if (bloque != null)
+                    {
+                        SpriteRenderer dibujo = suelo.AddComponent<SpriteRenderer>();
+                        dibujo.sprite = bloque;
+                        dibujo.color = new Color(0.25f, 0.43f, 0.22f);
+                        dibujo.sortingOrder = -1;
+                    }
+                }
+            }
+
+            Rigidbody2D cuerpoJugador = jugador.GetComponent<Rigidbody2D>();
+            if (cuerpoJugador != null)
+            {
+                cuerpoJugador.velocity = Vector2.zero;
+                cuerpoJugador.angularVelocity = 0f;
+            }
         }
 
         private void Update()
@@ -217,6 +316,8 @@ namespace ForestOfCurses
                 if (comportamiento != null && comportamiento.Derrotado)
                     JefeDerrotado(comportamiento);
             }
+
+            ActualizarInvocacionesEsqueleto();
 
             if (partidaTerminada || llaveFinal == null || !llaveFinal.activeInHierarchy) return;
             if (jugador == null) jugador = FindObjectOfType<Jugador>();
@@ -258,7 +359,11 @@ namespace ForestOfCurses
 
         public void EnemigoDerrotado(Enemigo enemigo)
         {
-            if (enemigo != null) enemigosVivos.Remove(enemigo);
+            if (enemigo != null)
+            {
+                enemigosVivos.Remove(enemigo);
+                enemigosInvocadosEsqueleto.Remove(enemigo);
+            }
             InventarioJugador.Cantidades.Agregar("Enemigos derrotados");
             Mensajes.Encolar("Una criatura del bosque fue derrotada.");
             StartCoroutine(ComprobarSiQuedanEnemigos());
@@ -339,8 +444,8 @@ namespace ForestOfCurses
             };
             Sprite[] spritesEnemigos =
             {
-                Resources.Load<Sprite>("MonstruoTentaculos"),
-                Resources.Load<Sprite>("MonstruoCiclope")
+                Resources.Load<Sprite>("Sprites/MonstruoTentaculos"),
+                Resources.Load<Sprite>("Sprites/MonstruoCiclope")
             };
             int capaEnemigos = LayerMask.NameToLayer("Enemigo");
             for (int i = 0; i < posicionesEnemigos.Length; i++)
@@ -355,6 +460,8 @@ namespace ForestOfCurses
                 SpriteRenderer dibujo = enemigo.AddComponent<SpriteRenderer>();
                 dibujo.sprite = spritesEnemigos[i % spritesEnemigos.Length];
                 dibujo.sortingOrder = 4;
+                if (dibujo.sprite == null)
+                    Debug.LogError("No se encontró el sprite del guardián extra del nivel 2 en Resources/Sprites.", enemigo);
                 Enemigo comportamiento = enemigo.AddComponent<Enemigo>();
                 comportamiento.identificador = 200 + i;
                 comportamiento.vida = 5;
@@ -364,8 +471,12 @@ namespace ForestOfCurses
                 comportamiento.radioTerritorio = 18f;
                 comportamiento.anguloVision = 180f;
                 comportamiento.perseguirSiempre = true;
-                comportamiento.volador = true;
-                comportamiento.velocidadVuelo = 1.35f;
+                comportamiento.volador = false;
+                comportamiento.velocidad = 2.7f;
+                comportamiento.danoAtaque = 10;
+                comportamiento.intervaloAtaque = 1.8f;
+                comportamiento.distanciaAtaque = 1.1f;
+                comportamiento.capaObstaculos = LayerMask.GetMask("Ground");
             }
 
             Vector2[] posicionesPociones =
@@ -423,11 +534,12 @@ namespace ForestOfCurses
             comportamiento.Configurar(this, VidaMaximaJefe);
             comportamiento.radioDeteccion = 200f;
             comportamiento.limiteHorizontal = 6f;
-            comportamiento.velocidadMovimiento = 4.5f;
-            comportamiento.danoContacto = 20;
-            comportamiento.danoProyectil = 25;
-            comportamiento.distanciaAtaque = 8f;
-            comportamiento.intervaloAtaque = 1.6f;
+            comportamiento.velocidadMovimiento = 5.8f;
+            comportamiento.fuerzaSalto = 15f;
+            comportamiento.danoContacto = 28;
+            comportamiento.danoProyectil = 35;
+            comportamiento.distanciaAtaque = 12f;
+            comportamiento.intervaloAtaque = 0.85f;
             jefe.SetActive(true);
             Mensajes.Encolar("¡Apareció el guardián del bosque!");
         }
@@ -457,16 +569,77 @@ namespace ForestOfCurses
             // Comparte el sistema de combate y vida del jefe slime, con sprite,
             // nombre y valores propios para el encuentro final del nivel 2.
             JefeSlime comportamiento = jefe.AddComponent<JefeSlime>();
-            comportamiento.Configurar(this, 12);
+            comportamiento.Configurar(this, VidaMaximaJefeEsqueleto);
             comportamiento.radioDeteccion = 200f;
             comportamiento.limiteHorizontal = 6f;
-            comportamiento.velocidadMovimiento = 4.5f;
-            comportamiento.danoContacto = 20;
-            comportamiento.danoProyectil = 25;
-            comportamiento.distanciaAtaque = 8f;
-            comportamiento.intervaloAtaque = 1.6f;
+            comportamiento.velocidadMovimiento = 6f;
+            comportamiento.fuerzaSalto = 16f;
+            comportamiento.danoContacto = 30;
+            comportamiento.danoProyectil = 38;
+            comportamiento.distanciaAtaque = 14f;
+            comportamiento.intervaloAtaque = 0.7f;
+            invocacionesEsqueletoActivas = true;
+            proximaInvocacionEsqueleto = Time.time;
             jefe.SetActive(true);
             Mensajes.Encolar("¡Apareció el Jefe Esqueleto de la cueva!");
+        }
+
+        private void ActualizarInvocacionesEsqueleto()
+        {
+            if (!invocacionesEsqueletoActivas || jefe == null || !jefe.activeInHierarchy)
+                return;
+
+            enemigosInvocadosEsqueleto.RemoveWhere(enemigo => enemigo == null);
+            if (enemigosInvocadosEsqueleto.Count >= MaxEsqueletosInvocados ||
+                Time.time < proximaInvocacionEsqueleto)
+                return;
+
+            proximaInvocacionEsqueleto = Time.time + 0.9f;
+            for (int i = 0; i < EsqueletosPorOleada; i++)
+            {
+                if (enemigosInvocadosEsqueleto.Count >= MaxEsqueletosInvocados) break;
+                CrearEsqueletoInvocado();
+            }
+        }
+
+        private void CrearEsqueletoInvocado()
+        {
+            Sprite sprite = Resources.Load<Sprite>("EsqueletoMinion");
+            if (sprite == null) sprite = Resources.Load<Sprite>("JefeEsqueleto");
+
+            int indice = contadorEsqueletosInvocados++;
+            float direccion = indice % 2 == 0 ? -1f : 1f;
+            Vector3 posicion = jefe.transform.position + new Vector3(direccion * 2.2f, 1.6f, 0f);
+            GameObject secuaz = new GameObject("Esqueleto invocado " + (indice + 1));
+            int capaEnemigo = LayerMask.NameToLayer("Enemigo");
+            if (capaEnemigo >= 0) secuaz.layer = capaEnemigo;
+            secuaz.transform.position = posicion;
+            secuaz.transform.localScale = Vector3.one * 0.75f;
+
+            SpriteRenderer dibujo = secuaz.AddComponent<SpriteRenderer>();
+            dibujo.sprite = sprite;
+            dibujo.sortingOrder = 4;
+            BoxCollider2D caja = secuaz.AddComponent<BoxCollider2D>();
+            if (sprite != null) caja.size = sprite.bounds.size * 0.8f;
+
+            Enemigo comportamiento = secuaz.AddComponent<Enemigo>();
+            comportamiento.identificador = 500 + indice;
+            comportamiento.vida = 5;
+            comportamiento.danoContacto = 18;
+            comportamiento.danoAtaque = 20;
+            comportamiento.velocidad = 4.2f;
+            comportamiento.distanciaPatrulla = 2f;
+            comportamiento.rangoPersecucion = 200f;
+            comportamiento.radioDeteccion = 200f;
+            comportamiento.radioTerritorio = 200f;
+            comportamiento.distanciaAtaque = 1.4f;
+            comportamiento.intervaloAtaque = 0.9f;
+            comportamiento.anguloVision = 180f;
+            comportamiento.perseguirSiempre = true;
+            comportamiento.volador = false;
+            comportamiento.capaObstaculos = LayerMask.GetMask("Ground");
+            enemigosInvocadosEsqueleto.Add(comportamiento);
+            Mensajes.Encolar("¡El Jefe Esqueleto invocó un guerrero!");
         }
 
         private static void PonerCapaEnJerarquia(Transform raiz, int capa)
@@ -481,6 +654,7 @@ namespace ForestOfCurses
         {
             if (derrotado == null || partidaTerminada || recompensaJefeEntregada) return;
             recompensaJefeEntregada = true;
+            invocacionesEsqueletoActivas = false;
 
             GameObject jefeDerrotado = derrotado.gameObject;
             Vector3 posicionJefe = jefeDerrotado.transform.position;
@@ -665,7 +839,7 @@ namespace ForestOfCurses
             {
                 IniciarPartidaNueva();
                 Time.timeScale = 1f;
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                Jugador.RecargarEscenaActual();
             }
 
             if (GUI.Button(new Rect(centroX - 150f * escala, centroY + posicionMenu * escala,
@@ -772,10 +946,13 @@ namespace ForestOfCurses
             if (jugadorCargado != null)
             {
                 jugadorCargado.gameObject.SetActive(true);
-                jugadorCargado.transform.SetPositionAndRotation(new Vector3(0f, -2.75f, 0f),
-                    Quaternion.identity);
-                Rigidbody2D cuerpo = jugadorCargado.GetComponent<Rigidbody2D>();
-                if (cuerpo != null) cuerpo.velocity = Vector2.zero;
+                Vector3 posicionInicio = jugadorDeEscena != null
+                    ? jugadorDeEscena.transform.position
+                    : new Vector3(-40.3f, 0.9f, 0f);
+                Quaternion rotacionInicio = jugadorDeEscena != null
+                    ? jugadorDeEscena.transform.rotation
+                    : Quaternion.identity;
+                jugadorCargado.ConfigurarPuntoInicio(posicionInicio, rotacionInicio);
             }
 
             int capaSuelo = LayerMask.NameToLayer("Ground");
@@ -816,6 +993,8 @@ namespace ForestOfCurses
             if (partidaTerminada) return;
 
             partidaTerminada = true;
+            if (SceneManager.GetActiveScene().name == "nivel 2" && jugador != null)
+                jugador.ConfigurarPuntoInicio(posicionInicioNivelDos, rotacionInicioNivelDos);
             if (jugador != null) jugador.ActivarControles(false);
             if (panelDerrota != null) panelDerrota.SetActive(true);
             if (textoEstado != null) textoEstado.text = "Fin del juego.";

@@ -58,6 +58,19 @@ namespace ForestOfCurses
         public bool Agachado { get; private set; }
         public event System.Action<int, int> VidaActualizada;
 
+        public void ConfigurarPuntoInicio(Vector3 posicion, Quaternion rotacion)
+        {
+            posicionInicial = posicion;
+            rotacionInicial = rotacion;
+            transform.SetPositionAndRotation(posicion, rotacion);
+            if (rb == null) rb = GetComponent<Rigidbody2D>();
+            if (rb != null)
+            {
+                rb.velocity = Vector2.zero;
+                rb.angularVelocity = 0f;
+            }
+        }
+
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
@@ -295,8 +308,31 @@ namespace ForestOfCurses
             // La escena vuelve a crear al jugador en el inicio; también restauramos
             // explícitamente el punto de aparición antes de solicitar la recarga.
             rb.velocity = Vector2.zero;
+            rb.angularVelocity = 0f;
             transform.SetPositionAndRotation(posicionInicial, rotacionInicial);
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            RecargarEscenaActual();
+        }
+
+        public static void RecargarEscenaActual()
+        {
+            Scene escena = SceneManager.GetActiveScene();
+            if (escena.name == "nivel 2" && escena.buildIndex < 0)
+            {
+#if UNITY_EDITOR
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                    "Assets/Scenes/nivel 2.unity",
+                    new LoadSceneParameters(LoadSceneMode.Single));
+                return;
+#else
+                SceneManager.LoadScene("nivel 2");
+                return;
+#endif
+            }
+
+            if (escena.buildIndex >= 0)
+                SceneManager.LoadScene(escena.buildIndex);
+            else if (!string.IsNullOrEmpty(escena.name))
+                SceneManager.LoadScene(escena.name);
         }
 
         public void Curar(int cantidad)

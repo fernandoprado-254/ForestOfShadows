@@ -43,7 +43,6 @@ namespace ForestOfCurses
         protected virtual void Start()
         {
             posicionInicial = transform.position;
-            objetivo = FindObjectOfType<Jugador>();
             faseVuelo = Random.Range(0f, Mathf.PI * 2f);
 
             rb = GetComponent<Rigidbody2D>();
@@ -62,13 +61,7 @@ namespace ForestOfCurses
             if (colision == null) colision = gameObject.AddComponent<BoxCollider2D>();
             colision.isTrigger = volador;
 
-            if (objetivo != null)
-            {
-                colisionesJugador = objetivo.GetComponentsInChildren<Collider2D>();
-                foreach (Collider2D colisionJugador in colisionesJugador)
-                    if (colisionJugador != null)
-                        Physics2D.IgnoreCollision(colision, colisionJugador, true);
-            }
+            ResolverObjetivo();
 
             GameManager.Instancia?.RegistrarEnemigo(this);
         }
@@ -76,6 +69,8 @@ namespace ForestOfCurses
         private void FixedUpdate()
         {
             if (derrotado || rb == null) return;
+            if (objetivo == null) ResolverObjetivo();
+            if (objetivo == null) return;
 
             bool persiguiendo = EstaEnCampoVision();
             if (volador)
@@ -112,6 +107,21 @@ namespace ForestOfCurses
             if (persiguiendo) IntentarAtaqueEspecial();
             SpriteRenderer dibujo = GetComponent<SpriteRenderer>();
             if (dibujo != null) dibujo.flipX = direccion < 0;
+        }
+
+        private void ResolverObjetivo()
+        {
+            Jugador nuevoObjetivo = FindObjectOfType<Jugador>();
+            if (nuevoObjetivo == null) return;
+
+            objetivo = nuevoObjetivo;
+            colisionesJugador = objetivo.GetComponentsInChildren<Collider2D>();
+            if (colision == null) colision = GetComponent<BoxCollider2D>();
+            if (colision == null) return;
+
+            foreach (Collider2D colisionJugador in colisionesJugador)
+                if (colisionJugador != null)
+                    Physics2D.IgnoreCollision(colision, colisionJugador, true);
         }
 
         private bool EstaEnCampoVision()
@@ -252,7 +262,15 @@ namespace ForestOfCurses
             foreach (Collider2D colisionJugador in colisionesJugador)
             {
                 if (colisionJugador == null || !colisionJugador.enabled) continue;
-                if (!limitesEnemigo.Intersects(colisionJugador.bounds)) continue;
+                bool enContacto = limitesEnemigo.Intersects(colisionJugador.bounds);
+                if (!enContacto)
+                {
+                    Vector2 puntoEnemigo = colision.ClosestPoint(colisionJugador.bounds.center);
+                    Vector2 puntoJugador = colisionJugador.ClosestPoint(puntoEnemigo);
+                    float alcanceGolpe = Mathf.Max(0.18f, distanciaAtaque * 0.55f);
+                    enContacto = Vector2.Distance(puntoEnemigo, puntoJugador) <= alcanceGolpe;
+                }
+                if (!enContacto) continue;
 
                 objetivo.RecibirDano(danoContacto);
                 proximoDano = Time.time + 1f;

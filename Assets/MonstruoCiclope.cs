@@ -14,16 +14,16 @@ namespace ForestOfCurses
         protected override void ConfigurarTipo()
         {
             vida = 10;
-            danoContacto = 20;
+            danoContacto = 26;
             danoAtaque = 0;
-            velocidad = 1.9f;
-            distanciaPatrulla = 2f;
-            radioDeteccion = 10f;
-            rangoPersecucion = 10f;
-            radioTerritorio = 7.5f;
-            distanciaAtaque = 1.05f;
+            velocidad = 2.8f;
+            distanciaPatrulla = 2.5f;
+            radioDeteccion = 100f;
+            rangoPersecucion = 100f;
+            radioTerritorio = 100f;
+            distanciaAtaque = 1.25f;
             anguloVision = 180f;
-            perseguirSiempre = false;
+            perseguirSiempre = true;
             volador = false;
         }
 
